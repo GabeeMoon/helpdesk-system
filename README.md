@@ -60,8 +60,8 @@ Um sistema de Helpdesk moderno, responsivo e seguro desenvolvido em PHP nativo, 
 4.  **Acesse o Sistema:**
     *   Abra o navegador e vá para `http://localhost/helpdesk-system`.
     *   **Login Padrão (se houver no SQL):**
-        *   Email: `admin@admin.com`
-        *   Senha: `admin` (Recomenda-se alterar imediatamente).
+        *   Email: `root@sistema.com`
+        *   Senha: `root` (Recomenda-se alterar imediatamente).
 
 ## 📂 Estrutura de Pastas
 
