@@ -153,10 +153,7 @@ class FileUploader
 
         $size = $file->getSize();
         if ($size === false || $size <= 0 || $size > $maxSize) {
-            throw new \InvalidArgumentException(sprintf(
-                'O arquivo excede o tamanho máximo permitido (%d MB).',
-                (int) round($maxSize / 1048576)
-            ));
+            throw new \InvalidArgumentException(sprintf('O arquivo excede o tamanho máximo permitido (%d MB).', (int) round($maxSize / 1048576)));
         }
 
         $mimeType = $file->getMimeType();

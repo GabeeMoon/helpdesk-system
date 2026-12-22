@@ -109,11 +109,7 @@ class TicketService
         }
 
         if (!$oldStatus->canTransitionTo($newStatus)) {
-            throw new \DomainException(sprintf(
-                'Transição de status inválida: %s → %s.',
-                $oldStatus->label(),
-                $newStatus->label()
-            ));
+            throw new \DomainException(sprintf('Transição de status inválida: %s → %s.', $oldStatus->label(), $newStatus->label()));
         }
 
         $ticket->setStatus($newStatus);
