@@ -1,0 +1,15 @@
+{% extends 'auth_base.html.twig' %}
+
+{% block title %}Verifique seu e-mail — Helpdesk System{% endblock %}
+
+{% block body %}
+    <div class="text-center">
+        <div class="mb-3 text-primary fs-1"><i class="bi bi-envelope-check"></i></div>
+        <h1 class="h5 fw-bold mb-2">Verifique seu e-mail</h1>
+        <p class="text-muted small mb-4">
+            Se existir uma conta ativa para o endereço informado, enviamos um link de redefinição de senha.
+            O link expira em {{ resetToken.expirationMessageKey|trans(resetToken.expirationMessageData, 'ResetPasswordBundle') }}.
+        </p>
+        <a href="{{ path('app_login') }}" class="btn btn-outline-secondary w-100">Voltar para o login</a>
+    </div>
+{% endblock %}

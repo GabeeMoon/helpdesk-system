@@ -1,0 +1,178 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Dashboard — Helpdesk System{% endblock %}
+
+{% block body %}
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4">
+    <div>
+        <h1 class="h4 fw-bold mb-1">Dashboard</h1>
+        <p class="text-muted small mb-0">Visão geral dos chamados e indicadores de atendimento.</p>
+    </div>
+    <a href="{{ path('app_ticket_new') }}" class="btn btn-primary">
+        <i class="bi bi-plus-lg me-1"></i>Novo Chamado
+    </a>
+</div>
+
+{# KPI Cards #}
+<div class="row g-3 mb-4">
+    <div class="col-6 col-xl">
+        <div class="hd-card hd-kpi-card">
+            <div class="d-flex align-items-start justify-content-between gap-2">
+                <div>
+                    <div class="hd-kpi-label">Abertos</div>
+                    <div class="hd-kpi-value">{{ metrics.open }}</div>
+                </div>
+                <span class="hd-kpi-icon" style="background: rgba(59,130,246,.12); color: #2563eb;"><i class="bi bi-inbox"></i></span>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-xl">
+        <div class="hd-card hd-kpi-card">
+            <div class="d-flex align-items-start justify-content-between gap-2">
+                <div>
+                    <div class="hd-kpi-label">Em Análise</div>
+                    <div class="hd-kpi-value">{{ metrics.inProgress }}</div>
+                </div>
+                <span class="hd-kpi-icon" style="background: rgba(245,158,11,.14); color: #d97706;"><i class="bi bi-hourglass-split"></i></span>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-xl">
+        <div class="hd-card hd-kpi-card">
+            <div class="d-flex align-items-start justify-content-between gap-2">
+                <div>
+                    <div class="hd-kpi-label">SLA Vencido</div>
+                    <div class="hd-kpi-value text-danger">{{ metrics.overdue }}</div>
+                </div>
+                <span class="hd-kpi-icon" style="background: rgba(220,38,38,.12); color: #dc2626;"><i class="bi bi-exclamation-triangle"></i></span>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-xl">
+        <div class="hd-card hd-kpi-card">
+            <div class="d-flex align-items-start justify-content-between gap-2">
+                <div>
+                    <div class="hd-kpi-label">Finalizados (mês)</div>
+                    <div class="hd-kpi-value text-success">{{ metrics.resolvedThisMonth }}</div>
+                </div>
+                <span class="hd-kpi-icon" style="background: rgba(22,163,74,.12); color: #16a34a;"><i class="bi bi-check2-circle"></i></span>
+            </div>
+        </div>
+    </div>
+    <div class="col-12 col-xl">
+        <div class="hd-card hd-kpi-card">
+            <div class="d-flex align-items-start justify-content-between gap-2">
+                <div>
+                    <div class="hd-kpi-label">Tempo médio</div>
+                    <div class="hd-kpi-value">{{ metrics.avgResolutionHours }}<span class="fs-6 fw-medium text-muted ms-1">h</span></div>
+                </div>
+                <span class="hd-kpi-icon" style="background: var(--hd-accent-soft); color: var(--hd-accent);"><i class="bi bi-clock-history"></i></span>
+            </div>
+        </div>
+    </div>
+</div>
+
+{# Charts #}
+<div class="row g-3 mb-4">
+    <div class="col-12 col-lg-8">
+        <div class="hd-card h-100">
+            <div class="hd-card-header">
+                <h2 class="h6 fw-semibold mb-0">Criados vs Finalizados (últimos 30 dias)</h2>
+            </div>
+            <div class="hd-card-body">
+                <div class="hd-chart-box">
+                    <canvas
+                        data-controller="charts"
+                        data-charts-type-value="trend"
+                        data-charts-payload-value="{{ metrics.trend30d|json_encode|e('html_attr') }}"
+                        aria-label="Gráfico de chamados criados e finalizados nos últimos 30 dias"
+                    ></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-12 col-lg-4">
+        <div class="hd-card h-100">
+            <div class="hd-card-header">
+                <h2 class="h6 fw-semibold mb-0">Por Status</h2>
+            </div>
+            <div class="hd-card-body">
+                <div class="hd-chart-box">
+                    <canvas
+                        data-controller="charts"
+                        data-charts-type-value="status"
+                        data-charts-payload-value="{{ metrics.byStatus|json_encode|e('html_attr') }}"
+                        aria-label="Gráfico de chamados por status"
+                    ></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-12 col-lg-5">
+        <div class="hd-card h-100">
+            <div class="hd-card-header">
+                <h2 class="h6 fw-semibold mb-0">Por Categoria</h2>
+            </div>
+            <div class="hd-card-body">
+                <div class="hd-chart-box">
+                    <canvas
+                        data-controller="charts"
+                        data-charts-type-value="category"
+                        data-charts-payload-value="{{ metrics.byCategory|json_encode|e('html_attr') }}"
+                        aria-label="Gráfico de chamados por categoria"
+                    ></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-lg-7">
+        <div class="hd-card h-100">
+            <div class="hd-card-header">
+                <h2 class="h6 fw-semibold mb-0">Minha Fila Prioritária</h2>
+                <a href="{{ path('app_ticket_index', {overdue: 1}) }}" class="small text-decoration-none">Ver vencidos</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table hd-table align-middle">
+                    <thead>
+                        <tr>
+                            <th>Chamado</th>
+                            <th>Prioridade</th>
+                            <th>Status</th>
+                            <th>Prazo</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    {% for ticket in myQueue %}
+                        <tr>
+                            <td>
+                                <a href="{{ path('app_ticket_show', {id: ticket.id}) }}" class="text-decoration-none fw-medium text-reset d-block text-truncate" style="max-width: 260px;">
+                                    <span class="text-muted me-1">#{{ ticket.id }}</span>{{ ticket.subject }}
+                                </a>
+                            </td>
+                            <td>
+                                <span class="hd-priority">
+                                    <span class="hd-priority-dot {{ ticket.priority.dotClass }}"></span>
+                                    {{ ticket.priority.label }}
+                                </span>
+                            </td>
+                            <td><span class="hd-badge {{ ticket.status.badgeClass }}">{{ ticket.status.label }}</span></td>
+                            <td class="small text-nowrap {{ ticket.overdue ? 'text-danger fw-semibold' : 'text-muted' }}">
+                                {{ ticket.dueAt|date('d/m H:i') }}
+                            </td>
+                        </tr>
+                    {% else %}
+                        <tr>
+                            <td colspan="4" class="text-center text-muted py-4">Nenhum chamado pendente na sua fila.</td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

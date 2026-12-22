@@ -1,0 +1,34 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ isNew ? 'Novo Usuário' : 'Editar Usuário' }} — Administração{% endblock %}
+
+{% block body %}
+<div class="d-flex align-items-center justify-content-between mb-4">
+    <div>
+        <h1 class="h4 fw-bold mb-1">{{ isNew ? 'Novo Usuário' : 'Editar Usuário' }}</h1>
+        <p class="text-muted small mb-0">{{ isNew ? 'Cadastre um novo colaborador no sistema.' : targetUser.email }}</p>
+    </div>
+    <a href="{{ path('app_admin_users_index') }}" class="btn btn-sm btn-outline-secondary">Voltar</a>
+</div>
+
+<div class="row">
+    <div class="col-12 col-lg-7">
+        <div class="hd-card">
+            <div class="hd-card-body">
+                {{ form_start(form) }}
+                    {{ form_row(form.name) }}
+                    {{ form_row(form.email) }}
+                    {{ form_row(form.department) }}
+                    {% if form.role is defined %}{{ form_row(form.role) }}{% endif %}
+                    {{ form_row(form.plainPassword) }}
+                    {% if form.isActive is defined %}{{ form_row(form.isActive) }}{% endif %}
+                    <div class="d-flex justify-content-end gap-2 mt-3">
+                        <a href="{{ path('app_admin_users_index') }}" class="btn btn-outline-secondary">Cancelar</a>
+                        <button type="submit" class="btn btn-primary">Salvar</button>
+                    </div>
+                {{ form_end(form) }}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,243 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Chamado #{{ ticket.id }} — Helpdesk System{% endblock %}
+
+{% block body %}
+<div class="d-flex flex-wrap align-items-start justify-content-between gap-3 mb-4">
+    <div class="min-w-0">
+        <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+            <a href="{{ path('app_ticket_index') }}" class="text-muted text-decoration-none small">
+                <i class="bi bi-arrow-left me-1"></i>Chamados
+            </a>
+            <span class="text-muted small">/</span>
+            <span class="small fw-semibold">#{{ ticket.id }}</span>
+            <span class="hd-badge {{ ticket.status.badgeClass }}">{{ ticket.status.label }}</span>
+            {% if ticket.overdue %}
+                <span class="badge bg-danger-subtle text-danger"><i class="bi bi-exclamation-triangle me-1"></i>SLA Vencido</span>
+            {% endif %}
+        </div>
+        <h1 class="h4 fw-bold mb-1">{{ ticket.subject }}</h1>
+        <div class="text-muted small">
+            Aberto por <strong>{{ ticket.creator.name }}</strong> em {{ ticket.createdAt|date('d/m/Y H:i') }}
+        </div>
+    </div>
+
+    {% if is_granted('TICKET_DELETE', ticket) %}
+    <form method="post" action="{{ path('app_ticket_delete', {id: ticket.id}) }}">
+        <input type="hidden" name="_token" value="{{ csrf_token('ticket_delete_' ~ ticket.id) }}">
+        <button type="submit" class="btn btn-outline-danger btn-sm">
+            <i class="bi bi-trash me-1"></i>Excluir
+        </button>
+    </form>
+    {% endif %}
+</div>
+
+<div class="row g-3">
+    {# Conversation Column #}
+    <div class="col-12 col-lg-8">
+        <div class="hd-card mb-3">
+            <div class="hd-card-header">
+                <h2 class="h6 fw-semibold mb-0">Descrição inicial</h2>
+                <span class="hd-priority">
+                    <span class="hd-priority-dot {{ ticket.priority.dotClass }}"></span>
+                    {{ ticket.priority.label }}
+                </span>
+            </div>
+            <div class="hd-card-body">
+                <p class="mb-0" style="white-space: pre-wrap;">{{ ticket.description }}</p>
+            </div>
+        </div>
+
+        <div class="hd-card">
+            <div class="hd-card-header">
+                <h2 class="h6 fw-semibold mb-0"><i class="bi bi-chat-dots me-1"></i>Conversa ({{ messages|length }})</h2>
+            </div>
+
+            <div class="hd-chat-stream" data-controller="chat">
+                {% for message in messages %}
+                    {% set isOwn = app.user and message.author.id == app.user.id %}
+                    <div class="hd-bubble-wrap {{ isOwn ? 'is-own' }}">
+                        {% include 'components/_avatar.html.twig' with {user: message.author, size: 'sm'} %}
+                        <div class="hd-bubble {{ message.internal ? 'is-internal' }}">
+                            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-1">
+                                <span class="small fw-semibold">
+                                    {{ message.author.name }}
+                                    {% if message.internal %}
+                                        <span class="badge bg-warning-subtle text-warning-emphasis ms-1">Nota interna</span>
+                                    {% endif %}
+                                </span>
+                                <span class="text-muted" style="font-size: 0.72rem;">{{ message.createdAt|date('d/m H:i') }}</span>
+                            </div>
+                            {% if message.body %}
+                                <div class="small" style="white-space: pre-wrap;">{{ message.body }}</div>
+                            {% endif %}
+                            {% if message.attachments|length > 0 %}
+                                <div class="d-flex flex-wrap gap-2 mt-2">
+                                    {% for att in message.attachments %}
+                                        <a href="{{ path('app_attachment_download', {id: att.id}) }}" class="btn btn-sm btn-outline-secondary d-inline-flex align-items-center gap-1" style="font-size: 0.75rem;">
+                                            <i class="bi {{ att.isImage ? 'bi-image' : 'bi-paperclip' }}"></i>
+                                            <span class="text-truncate" style="max-width: 180px;">{{ att.originalName }}</span>
+                                            <span class="text-muted">({{ att.formattedSize }})</span>
+                                        </a>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                {% else %}
+                    <div class="text-center text-muted small py-4">Nenhuma mensagem ainda. Envie a primeira resposta abaixo.</div>
+                {% endfor %}
+            </div>
+
+            {% if is_granted('TICKET_REPLY', ticket) %}
+            <div class="border-top p-3">
+                {{ form_start(messageForm) }}
+                    {{ form_row(messageForm.body) }}
+                    <div class="row g-2 align-items-center">
+                        <div class="col-12 col-md">
+                            {{ form_widget(messageForm.attachments) }}
+                            <div class="form-text small">Máx. 10 MB por arquivo.</div>
+                        </div>
+                        <div class="col-12 col-md-auto">
+                            <button type="submit" class="btn btn-primary w-100">
+                                <i class="bi bi-send me-1"></i>Enviar Resposta
+                            </button>
+                        </div>
+                    </div>
+                    {% if messageForm.isInternal is defined %}
+                        <div class="mt-2">{{ form_row(messageForm.isInternal) }}</div>
+                    {% endif %}
+                {{ form_end(messageForm) }}
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    {# Details & Timeline Column #}
+    <div class="col-12 col-lg-4 d-flex flex-column gap-3">
+        <div class="hd-card">
+            <div class="hd-card-header">
+                <h2 class="h6 fw-semibold mb-0">Informações & SLA</h2>
+            </div>
+            <div class="hd-card-body small d-flex flex-column gap-2">
+                <div class="d-flex justify-content-between">
+                    <span class="text-muted">Categoria</span>
+                    <strong>{{ ticket.category ? ticket.category.name : 'Sem categoria' }}</strong>
+                </div>
+                <div class="d-flex justify-content-between">
+                    <span class="text-muted">Responsável</span>
+                    <strong>{{ ticket.assignee ? ticket.assignee.name : 'Não atribuído' }}</strong>
+                </div>
+                <div class="d-flex justify-content-between">
+                    <span class="text-muted">Prazo SLA</span>
+                    <strong class="{{ ticket.overdue ? 'text-danger' : '' }}">{{ ticket.dueAt|date('d/m/Y H:i') }}</strong>
+                </div>
+                {% if ticket.resolvedAt %}
+                <div class="d-flex justify-content-between">
+                    <span class="text-muted">Finalizado em</span>
+                    <strong class="text-success">{{ ticket.resolvedAt|date('d/m/Y H:i') }}</strong>
+                </div>
+                {% endif %}
+                <div class="d-flex justify-content-between">
+                    <span class="text-muted">Última atualização</span>
+                    <span>{{ ticket.updatedAt|date('d/m/Y H:i') }}</span>
+                </div>
+                {% if ticket.coparticipants|length > 0 %}
+                <div class="pt-2 border-top">
+                    <div class="text-muted mb-1">Coparticipantes</div>
+                    <div class="d-flex flex-wrap gap-1">
+                        {% for cop in ticket.coparticipants %}
+                            <span class="badge bg-secondary-subtle text-secondary-emphasis">{{ cop.name }}</span>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        {% if is_granted('TICKET_CHANGE_STATUS', ticket) %}
+        <div class="hd-card">
+            <div class="hd-card-header">
+                <h2 class="h6 fw-semibold mb-0">Alterar Status</h2>
+            </div>
+            <div class="hd-card-body">
+                <form method="post" action="{{ path('app_ticket_status', {id: ticket.id}) }}" class="d-flex gap-2">
+                    <input type="hidden" name="_token" value="{{ csrf_token('ticket_status_' ~ ticket.id) }}">
+                    <select name="status" class="form-select form-select-sm" aria-label="Novo status">
+                        {% for s in statuses %}
+                            {% if ticket.status.canTransitionTo(s) %}
+                                <option value="{{ s.value }}" {{ ticket.status == s ? 'selected' }}>{{ s.label }}</option>
+                            {% endif %}
+                        {% endfor %}
+                    </select>
+                    <button type="submit" class="btn btn-sm btn-primary text-nowrap">Salvar</button>
+                </form>
+            </div>
+        </div>
+        {% endif %}
+
+        {% if is_granted('TICKET_EDIT', ticket) %}
+        <div class="hd-card">
+            <div class="hd-card-header">
+                <h2 class="h6 fw-semibold mb-0">Gerenciar Chamado</h2>
+            </div>
+            <div class="hd-card-body">
+                <form method="post" action="{{ path('app_ticket_update', {id: ticket.id}) }}" class="d-flex flex-column gap-2">
+                    <input type="hidden" name="_token" value="{{ csrf_token('ticket_update_' ~ ticket.id) }}">
+                    <div>
+                        <label for="editPriority" class="form-label small mb-1">Prioridade</label>
+                        <select id="editPriority" name="priority" class="form-select form-select-sm">
+                            {% for p in priorities %}
+                                <option value="{{ p.value }}" {{ ticket.priority == p ? 'selected' }}>{{ p.label }} ({{ p.slaHours }}h)</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div>
+                        <label for="editCategory" class="form-label small mb-1">Categoria</label>
+                        <select id="editCategory" name="category" class="form-select form-select-sm">
+                            <option value="">Sem categoria</option>
+                            {% for c in categories %}
+                                <option value="{{ c.id }}" {{ ticket.category and ticket.category.id == c.id ? 'selected' }}>{{ c.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    {% if is_granted('TICKET_ASSIGN', ticket) %}
+                    <div>
+                        <label for="editAssignee" class="form-label small mb-1">Responsável</label>
+                        <select id="editAssignee" name="assignee" class="form-select form-select-sm">
+                            <option value="">Não atribuído</option>
+                            {% for a in agents %}
+                                <option value="{{ a.id }}" {{ ticket.assignee and ticket.assignee.id == a.id ? 'selected' }}>{{ a.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    {% endif %}
+                    <button type="submit" class="btn btn-sm btn-outline-primary mt-1">Atualizar Detalhes</button>
+                </form>
+            </div>
+        </div>
+        {% endif %}
+
+        <div class="hd-card">
+            <div class="hd-card-header">
+                <h2 class="h6 fw-semibold mb-0"><i class="bi bi-clock-history me-1"></i>Linha do Tempo</h2>
+            </div>
+            <div class="hd-card-body">
+                <ul class="hd-timeline">
+                    {% for entry in timeline %}
+                        <li class="hd-timeline-item">
+                            <span class="hd-timeline-dot"></span>
+                            <div class="small fw-medium">{{ entry.actionLabel }}</div>
+                            <div class="text-muted" style="font-size: 0.72rem;">
+                                {{ entry.actor ? entry.actor.name : 'Sistema' }} · {{ entry.createdAt|date('d/m H:i') }}
+                            </div>
+                        </li>
+                    {% else %}
+                        <li class="text-muted small">Sem eventos registrados.</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

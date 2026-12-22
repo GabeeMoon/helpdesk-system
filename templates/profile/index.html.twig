@@ -1,0 +1,90 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Meu Perfil — Helpdesk System{% endblock %}
+
+{% block body %}
+<div class="mb-4">
+    <h1 class="h4 fw-bold mb-1">Meu Perfil</h1>
+    <p class="text-muted small mb-0">Gerencie seus dados pessoais, senha e token de integração da API REST.</p>
+</div>
+
+<div class="row g-3">
+    <div class="col-12 col-lg-7">
+        <div class="hd-card mb-3">
+            <div class="hd-card-header">
+                <h2 class="h6 fw-semibold mb-0">Dados Pessoais</h2>
+            </div>
+            <div class="hd-card-body">
+                <div class="d-flex align-items-center gap-3 mb-4">
+                    {% include 'components/_avatar.html.twig' with {user: app.user, size: 'lg'} %}
+                    <div>
+                        <div class="fw-semibold">{{ app.user.name }}</div>
+                        <div class="text-muted small">{{ app.user.email }}</div>
+                        <span class="hd-badge {{ app.user.role.badgeClass }} mt-1">{{ app.user.role.label }}</span>
+                    </div>
+                </div>
+
+                {{ form_start(profileForm) }}
+                    {{ form_row(profileForm.name) }}
+                    {{ form_row(profileForm.email) }}
+                    {{ form_row(profileForm.department) }}
+                    {{ form_row(profileForm.photoFile) }}
+                    <button type="submit" class="btn btn-primary mt-2">Salvar Alterações</button>
+                {{ form_end(profileForm) }}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-lg-5 d-flex flex-column gap-3">
+        <div class="hd-card">
+            <div class="hd-card-header">
+                <h2 class="h6 fw-semibold mb-0">Alterar Senha</h2>
+            </div>
+            <div class="hd-card-body">
+                {{ form_start(passwordForm) }}
+                    {{ form_row(passwordForm.currentPassword) }}
+                    {{ form_row(passwordForm.newPassword) }}
+                    <button type="submit" class="btn btn-outline-primary w-100 mt-2">Atualizar Senha</button>
+                {{ form_end(passwordForm) }}
+            </div>
+        </div>
+
+        <div class="hd-card">
+            <div class="hd-card-header">
+                <h2 class="h6 fw-semibold mb-0"><i class="bi bi-key me-1"></i>Token da API REST</h2>
+            </div>
+            <div class="hd-card-body">
+                {% if newApiToken %}
+                    <div class="alert alert-warning small">
+                        <div class="fw-semibold mb-1">Copie seu token agora — ele não será exibido novamente:</div>
+                        <code class="user-select-all d-block text-break">{{ newApiToken }}</code>
+                    </div>
+                {% endif %}
+
+                <p class="small text-muted">
+                    {% if app.user.hasApiToken %}
+                        Status: <span class="text-success fw-semibold">Token ativo</span> (armazenado como hash SHA-256).
+                    {% else %}
+                        Status: <span class="text-muted">Nenhum token configurado.</span>
+                    {% endif %}
+                </p>
+
+                <div class="d-flex flex-wrap gap-2">
+                    <form method="post" action="{{ path('app_profile_token_generate') }}">
+                        <input type="hidden" name="_token" value="{{ csrf_token('profile_token_generate') }}">
+                        <button type="submit" class="btn btn-sm btn-primary">
+                            {{ app.user.hasApiToken ? 'Regerar Token' : 'Gerar Token' }}
+                        </button>
+                    </form>
+                    {% if app.user.hasApiToken %}
+                    <form method="post" action="{{ path('app_profile_token_revoke') }}">
+                        <input type="hidden" name="_token" value="{{ csrf_token('profile_token_revoke') }}">
+                        <button type="submit" class="btn btn-sm btn-outline-danger">Revogar</button>
+                    </form>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

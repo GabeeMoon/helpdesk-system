@@ -1,0 +1,19 @@
+{% extends 'auth_base.html.twig' %}
+
+{% block title %}Recuperar senha — Helpdesk System{% endblock %}
+
+{% block body %}
+    <h1 class="h5 fw-bold text-center mb-1">Recuperar senha</h1>
+    <p class="text-muted small text-center mb-4">Informe seu e-mail e enviaremos um link para redefinir sua senha.</p>
+
+    {{ form_start(requestForm) }}
+        {{ form_row(requestForm.email) }}
+        <button type="submit" class="btn btn-primary w-100 mt-2">Enviar link de redefinição</button>
+    {{ form_end(requestForm) }}
+
+    <div class="text-center mt-4">
+        <a href="{{ path('app_login') }}" class="small text-decoration-none">
+            <i class="bi bi-arrow-left me-1"></i>Voltar para o login
+        </a>
+    </div>
+{% endblock %}

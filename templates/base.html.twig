@@ -1,24 +1,178 @@
 <!DOCTYPE html>
-<html>
-    <head>
-        <meta charset="UTF-8">
-        <title>{% block title %}Welcome!{% endblock %}</title>
-        <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 128 128%22><text y=%221.2em%22 font-size=%2296%22>⚫️</text><text y=%221.3em%22 x=%220.2em%22 font-size=%2276%22 fill=%22%23fff%22>sf</text></svg>">
-        {% block stylesheets %}
-        {% endblock %}
-
-        {% block javascripts %}
-            {% block importmap %}{{ importmap('app') }}{% endblock %}
-        {% endblock %}
-
-        {% set frankenphp_hot_reload = app.request.server.get('FRANKENPHP_HOT_RELOAD') %}
-        {% if frankenphp_hot_reload %}
-        <meta name="frankenphp-hot-reload:url" content="{{ frankenphp_hot_reload }}">
-        <script src="https://cdn.jsdelivr.net/npm/idiomorph"></script>
-        <script src="https://cdn.jsdelivr.net/npm/frankenphp-hot-reload/+esm" type="module"></script>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Helpdesk System{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="{{ asset('theme-init.js') }}"></script>
+    {% block stylesheets %}{% endblock %}
+    {% block javascripts %}
+        {% block importmap %}{{ importmap('app', csp_nonce ? {'nonce': csp_nonce} : {}) }}{% endblock %}
+    {% endblock %}
+</head>
+<body>
+<div class="hd-shell">
+    {# Fixed Sidebar (>= lg) #}
+    <aside class="hd-sidebar" aria-label="Navegação principal">
+        <a href="{{ path('app_dashboard') }}" class="hd-brand">
+            <span class="hd-brand-icon"><i class="bi bi-headset"></i></span>
+            <span>Helpdesk <span class="text-muted fw-normal">v2</span></span>
+        </a>
+        <div class="flex-grow-1 overflow-y-auto py-2">
+            {% include 'layout/_nav_items.html.twig' %}
+        </div>
+        {% if app.user %}
+        <div class="border-top p-3 d-flex align-items-center gap-2">
+            {% include 'components/_avatar.html.twig' with {user: app.user, size: 'sm'} %}
+            <div class="min-w-0 flex-grow-1">
+                <div class="small fw-semibold text-truncate">{{ app.user.name }}</div>
+                <div class="text-muted text-truncate" style="font-size: 0.72rem;">{{ app.user.role.label }}</div>
+            </div>
+        </div>
         {% endif %}
-    </head>
-    <body>
-        {% block body %}{% endblock %}
-    </body>
+    </aside>
+
+    {# Mobile Offcanvas Sidebar (< lg) #}
+    <div class="offcanvas offcanvas-start" tabindex="-1" id="mobileSidebar" aria-labelledby="mobileSidebarLabel">
+        <div class="offcanvas-header border-bottom">
+            <div class="d-flex align-items-center gap-2" id="mobileSidebarLabel">
+                <span class="hd-brand-icon"><i class="bi bi-headset"></i></span>
+                <span class="fw-bold">Helpdesk v2</span>
+            </div>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Fechar menu"></button>
+        </div>
+        <div class="offcanvas-body px-0 py-2">
+            {% include 'layout/_nav_items.html.twig' %}
+        </div>
+    </div>
+
+    <div class="hd-main">
+        {# Topbar #}
+        <header class="hd-topbar">
+            <button
+                type="button"
+                class="hd-icon-btn d-lg-none flex-shrink-0"
+                data-bs-toggle="offcanvas"
+                data-bs-target="#mobileSidebar"
+                aria-controls="mobileSidebar"
+                aria-label="Abrir menu de navegação"
+            >
+                <i class="bi bi-list fs-5"></i>
+            </button>
+
+            <form action="{{ path('app_ticket_index') }}" method="get" class="flex-grow-1 d-none d-sm-block" style="max-width: 420px;">
+                <div class="input-group input-group-sm">
+                    <span class="input-group-text bg-transparent border-end-0 text-muted"><i class="bi bi-search"></i></span>
+                    <input
+                        type="search"
+                        name="q"
+                        value="{{ app.request.query.get('q', '') }}"
+                        class="form-control border-start-0"
+                        placeholder="Buscar chamado por #ID, assunto..."
+                        aria-label="Buscar chamados"
+                    >
+                </div>
+            </form>
+
+            <div class="ms-auto d-flex align-items-center gap-2">
+                {# Notifications Dropdown #}
+                <div class="dropdown" data-controller="notifications" data-notifications-url-value="{{ path('app_notification_poll') }}">
+                    <button
+                        type="button"
+                        class="hd-icon-btn position-relative"
+                        data-bs-toggle="dropdown"
+                        aria-expanded="false"
+                        aria-label="Notificações"
+                    >
+                        <i class="bi bi-bell"></i>
+                        <span
+                            data-notifications-target="badge"
+                            class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger d-none"
+                            style="font-size: 0.65rem;"
+                        >0</span>
+                    </button>
+                    <div class="dropdown-menu dropdown-menu-end p-0 shadow-sm hd-notif-menu">
+                        <div class="d-flex align-items-center justify-content-between px-3 py-2 border-bottom">
+                            <span class="fw-semibold small">Notificações</span>
+                            <form method="post" action="{{ path('app_notification_read_all') }}" class="m-0">
+                                <input type="hidden" name="_token" value="{{ csrf_token('notifications_read_all') }}">
+                                <button type="submit" class="btn btn-link btn-sm p-0 text-decoration-none small">Marcar lidas</button>
+                            </form>
+                        </div>
+                        <div data-notifications-target="list">
+                            <div class="text-center text-muted small py-3 px-3">Carregando...</div>
+                        </div>
+                        <div class="border-top text-center py-2">
+                            <a href="{{ path('app_notification_index') }}" class="small text-decoration-none fw-medium">Ver todas</a>
+                        </div>
+                    </div>
+                </div>
+
+                {# Dark Mode Toggle #}
+                <button
+                    type="button"
+                    class="hd-icon-btn"
+                    data-controller="theme"
+                    data-action="theme#toggle"
+                    aria-label="Alternar tema claro ou escuro"
+                    title="Alternar tema"
+                >
+                    <i class="bi bi-moon-stars" data-theme-target="icon"></i>
+                </button>
+
+                {# User Menu #}
+                {% if app.user %}
+                <div class="dropdown">
+                    <button
+                        type="button"
+                        class="btn btn-sm d-flex align-items-center gap-2 border-0 p-1"
+                        data-bs-toggle="dropdown"
+                        aria-expanded="false"
+                        aria-label="Menu do usuário"
+                    >
+                        {% include 'components/_avatar.html.twig' with {user: app.user, size: 'sm'} %}
+                        <span class="d-none d-md-inline small fw-medium">{{ app.user.name|split(' ')|first }}</span>
+                        <i class="bi bi-chevron-down small text-muted d-none d-md-inline"></i>
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end shadow-sm">
+                        <li class="px-3 py-2 border-bottom">
+                            <div class="fw-semibold small">{{ app.user.name }}</div>
+                            <div class="text-muted small">{{ app.user.email }}</div>
+                        </li>
+                        <li><a class="dropdown-item" href="{{ path('app_profile') }}"><i class="bi bi-person me-2"></i>Meu Perfil</a></li>
+                        <li><a class="dropdown-item" href="{{ path('app_notification_index') }}"><i class="bi bi-bell me-2"></i>Notificações</a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li>
+                            <form method="post" action="{{ path('app_logout') }}" class="m-0">
+                                <input type="hidden" name="_csrf_token" value="{{ csrf_token('logout') }}">
+                                <button type="submit" class="dropdown-item text-danger">
+                                    <i class="bi bi-box-arrow-right me-2"></i>Sair
+                                </button>
+                            </form>
+                        </li>
+                    </ul>
+                </div>
+                {% endif %}
+            </div>
+        </header>
+
+        <main class="hd-content">
+            {% for label, messages in app.flashes %}
+                {% for message in messages %}
+                    <div class="alert alert-{{ label == 'error' ? 'danger' : label }} alert-dismissible fade show d-flex align-items-center gap-2 mb-3" role="alert">
+                        <i class="bi {{ label == 'success' ? 'bi-check-circle' : (label == 'danger' or label == 'error' ? 'bi-exclamation-triangle' : 'bi-info-circle') }}"></i>
+                        <div>{{ message }}</div>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fechar"></button>
+                    </div>
+                {% endfor %}
+            {% endfor %}
+
+            {% block body %}{% endblock %}
+        </main>
+    </div>
+</div>
+</body>
 </html>

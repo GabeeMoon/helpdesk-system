@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Helpdesk System{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="{{ asset('theme-init.js') }}"></script>
+    {% block stylesheets %}{% endblock %}
+    {% block javascripts %}
+        {% block importmap %}{{ importmap('app', csp_nonce ? {'nonce': csp_nonce} : {}) }}{% endblock %}
+    {% endblock %}
+</head>
+<body>
+<div class="hd-auth-page">
+    <div class="position-fixed top-0 end-0 p-3">
+        <button
+            type="button"
+            class="hd-icon-btn"
+            data-controller="theme"
+            data-action="theme#toggle"
+            aria-label="Alternar tema claro ou escuro"
+        >
+            <i class="bi bi-moon-stars" data-theme-target="icon"></i>
+        </button>
+    </div>
+
+    <main class="hd-auth-card">
+        <div class="d-flex align-items-center justify-content-center gap-2 mb-4">
+            <span class="hd-brand-icon" style="width: 38px; height: 38px; font-size: 1.2rem;">
+                <i class="bi bi-headset"></i>
+            </span>
+            <span class="fs-5 fw-bold">Helpdesk <span class="text-muted fw-normal">v2</span></span>
+        </div>
+
+        {% for label, messages in app.flashes %}
+            {% for message in messages %}
+                <div class="alert alert-{{ label == 'error' ? 'danger' : label }} py-2 small" role="alert">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endfor %}
+
+        {% block body %}{% endblock %}
+    </main>
+</div>
+</body>
+</html>

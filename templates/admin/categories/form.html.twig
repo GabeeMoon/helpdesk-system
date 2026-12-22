@@ -1,0 +1,28 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ isNew ? 'Nova Categoria' : 'Editar Categoria' }} — Administração{% endblock %}
+
+{% block body %}
+<div class="d-flex align-items-center justify-content-between mb-4">
+    <h1 class="h4 fw-bold mb-0">{{ isNew ? 'Nova Categoria' : 'Editar Categoria' }}</h1>
+    <a href="{{ path('app_admin_categories_index') }}" class="btn btn-sm btn-outline-secondary">Voltar</a>
+</div>
+
+<div class="row">
+    <div class="col-12 col-lg-6">
+        <div class="hd-card">
+            <div class="hd-card-body">
+                {{ form_start(form) }}
+                    {{ form_row(form.name) }}
+                    {{ form_row(form.department) }}
+                    {{ form_row(form.isActive) }}
+                    <div class="d-flex justify-content-end gap-2 mt-3">
+                        <a href="{{ path('app_admin_categories_index') }}" class="btn btn-outline-secondary">Cancelar</a>
+                        <button type="submit" class="btn btn-primary">Salvar</button>
+                    </div>
+                {{ form_end(form) }}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

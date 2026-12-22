@@ -1,0 +1,51 @@
+{% set route = app.request.attributes.get('_route') %}
+
+<div class="hd-nav-section">Principal</div>
+<nav class="nav flex-column">
+    <a href="{{ path('app_dashboard') }}" class="hd-nav-link {{ route == 'app_dashboard' ? 'active' }}">
+        <i class="bi bi-grid-1x2"></i>
+        <span>Dashboard</span>
+    </a>
+    <a href="{{ path('app_ticket_index') }}" class="hd-nav-link {{ route in ['app_ticket_index', 'app_ticket_show'] ? 'active' }}">
+        <i class="bi bi-ticket-detailed"></i>
+        <span>Chamados</span>
+    </a>
+    <a href="{{ path('app_ticket_new') }}" class="hd-nav-link {{ route == 'app_ticket_new' ? 'active' }}">
+        <i class="bi bi-plus-circle"></i>
+        <span>Novo Chamado</span>
+    </a>
+    <a href="{{ path('app_notification_index') }}" class="hd-nav-link {{ route == 'app_notification_index' ? 'active' }}">
+        <i class="bi bi-bell"></i>
+        <span>Notificações</span>
+    </a>
+</nav>
+
+{% if is_granted('ROLE_ADMIN') %}
+<div class="hd-nav-section">Administração</div>
+<nav class="nav flex-column">
+    <a href="{{ path('app_admin_users_index') }}" class="hd-nav-link {{ route starts with 'app_admin_users' ? 'active' }}">
+        <i class="bi bi-people"></i>
+        <span>Usuários</span>
+    </a>
+    <a href="{{ path('app_admin_departments_index') }}" class="hd-nav-link {{ route starts with 'app_admin_departments' ? 'active' }}">
+        <i class="bi bi-building"></i>
+        <span>Departamentos</span>
+    </a>
+    <a href="{{ path('app_admin_categories_index') }}" class="hd-nav-link {{ route starts with 'app_admin_categories' ? 'active' }}">
+        <i class="bi bi-tags"></i>
+        <span>Categorias</span>
+    </a>
+    <a href="{{ path('app_admin_audit_index') }}" class="hd-nav-link {{ route starts with 'app_admin_audit' ? 'active' }}">
+        <i class="bi bi-shield-check"></i>
+        <span>Auditoria</span>
+    </a>
+</nav>
+{% endif %}
+
+<div class="hd-nav-section">Conta</div>
+<nav class="nav flex-column">
+    <a href="{{ path('app_profile') }}" class="hd-nav-link {{ route starts with 'app_profile' ? 'active' }}">
+        <i class="bi bi-person-gear"></i>
+        <span>Meu Perfil</span>
+    </a>
+</nav>

@@ -1,0 +1,6 @@
+{% set avatarClass = size|default('md') == 'lg' ? 'hd-avatar hd-avatar-lg' : (size|default('md') == 'sm' ? 'hd-avatar hd-avatar-sm' : 'hd-avatar') %}
+{% if user and user.photo %}
+    <img src="{{ path('app_profile_photo', {id: user.id}) }}" alt="Avatar de {{ user.name }}" class="{{ avatarClass }}">
+{% else %}
+    <span class="{{ avatarClass }}" aria-hidden="true">{{ user ? user.initials : '?' }}</span>
+{% endif %}

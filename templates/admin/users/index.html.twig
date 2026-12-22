@@ -1,0 +1,84 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Usuários — Administração{% endblock %}
+
+{% block body %}
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4">
+    <div>
+        <h1 class="h4 fw-bold mb-1">Usuários</h1>
+        <p class="text-muted small mb-0">Gerencie contas, perfis de acesso e departamentos.</p>
+    </div>
+    <a href="{{ path('app_admin_users_new') }}" class="btn btn-primary">
+        <i class="bi bi-person-plus me-1"></i>Novo Usuário
+    </a>
+</div>
+
+<form method="get" class="hd-card p-3 mb-3">
+    <div class="row g-2">
+        <div class="col-12 col-sm-8 col-md-5">
+            <input type="search" name="q" value="{{ search }}" class="form-control form-control-sm" placeholder="Buscar por nome ou e-mail..." aria-label="Buscar usuários">
+        </div>
+        <div class="col-auto">
+            <button type="submit" class="btn btn-sm btn-primary">Buscar</button>
+            {% if search %}<a href="{{ path('app_admin_users_index') }}" class="btn btn-sm btn-outline-secondary">Limpar</a>{% endif %}
+        </div>
+    </div>
+</form>
+
+<div class="hd-card">
+    <div class="table-responsive">
+        <table class="table hd-table align-middle">
+            <thead>
+                <tr>
+                    <th>Usuário</th>
+                    <th>Departamento</th>
+                    <th>Perfil</th>
+                    <th>Status</th>
+                    <th>Último acesso</th>
+                    <th class="text-end">Ações</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for u in users %}
+                <tr>
+                    <td>
+                        <div class="d-flex align-items-center gap-2">
+                            {% include 'components/_avatar.html.twig' with {user: u, size: 'sm'} %}
+                            <div>
+                                <div class="fw-medium">{{ u.name }}</div>
+                                <div class="text-muted small">{{ u.email }}</div>
+                            </div>
+                        </div>
+                    </td>
+                    <td class="small">{{ u.department ? u.department.name : '—' }}</td>
+                    <td><span class="hd-badge {{ u.role.badgeClass }}">{{ u.role.label }}</span></td>
+                    <td>
+                        {% if u.isActive %}
+                            <span class="badge bg-success-subtle text-success">Ativo</span>
+                        {% else %}
+                            <span class="badge bg-secondary-subtle text-secondary">Inativo</span>
+                        {% endif %}
+                    </td>
+                    <td class="small text-muted text-nowrap">{{ u.lastLoginAt ? u.lastLoginAt|date('d/m/Y H:i') : 'Nunca' }}</td>
+                    <td class="text-end text-nowrap">
+                        {% if is_granted('USER_EDIT', u) %}
+                            <a href="{{ path('app_admin_users_edit', {id: u.id}) }}" class="btn btn-sm btn-outline-secondary">Editar</a>
+                        {% endif %}
+                        {% if is_granted('USER_TOGGLE_ACTIVE', u) %}
+                            <form method="post" action="{{ path('app_admin_users_toggle', {id: u.id}) }}" class="d-inline">
+                                <input type="hidden" name="_token" value="{{ csrf_token('user_toggle_' ~ u.id) }}">
+                                <button type="submit" class="btn btn-sm {{ u.isActive ? 'btn-outline-danger' : 'btn-outline-success' }}">
+                                    {{ u.isActive ? 'Desativar' : 'Reativar' }}
+                                </button>
+                            </form>
+                        {% endif %}
+                    </td>
+                </tr>
+            {% else %}
+                <tr><td colspan="6" class="text-center text-muted py-4">Nenhum usuário encontrado.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

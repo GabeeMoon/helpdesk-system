@@ -1,0 +1,54 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Categorias — Administração{% endblock %}
+
+{% block body %}
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4">
+    <div>
+        <h1 class="h4 fw-bold mb-1">Categorias</h1>
+        <p class="text-muted small mb-0">Classifique os chamados e vincule ao departamento padrão.</p>
+    </div>
+    <a href="{{ path('app_admin_categories_new') }}" class="btn btn-primary">
+        <i class="bi bi-plus-lg me-1"></i>Nova Categoria
+    </a>
+</div>
+
+<div class="hd-card">
+    <div class="table-responsive">
+        <table class="table hd-table align-middle">
+            <thead>
+                <tr>
+                    <th>Nome</th>
+                    <th>Departamento</th>
+                    <th>Status</th>
+                    <th class="text-end">Ações</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for cat in categories %}
+                <tr>
+                    <td class="fw-medium">{{ cat.name }}</td>
+                    <td class="small">{{ cat.department ? cat.department.name : '—' }}</td>
+                    <td>
+                        {% if cat.isActive %}
+                            <span class="badge bg-success-subtle text-success">Ativa</span>
+                        {% else %}
+                            <span class="badge bg-secondary-subtle text-secondary">Inativa</span>
+                        {% endif %}
+                    </td>
+                    <td class="text-end text-nowrap">
+                        <a href="{{ path('app_admin_categories_edit', {id: cat.id}) }}" class="btn btn-sm btn-outline-secondary">Editar</a>
+                        <form method="post" action="{{ path('app_admin_categories_delete', {id: cat.id}) }}" class="d-inline">
+                            <input type="hidden" name="_token" value="{{ csrf_token('category_delete_' ~ cat.id) }}">
+                            <button type="submit" class="btn btn-sm btn-outline-danger">Excluir</button>
+                        </form>
+                    </td>
+                </tr>
+            {% else %}
+                <tr><td colspan="4" class="text-center text-muted py-4">Nenhuma categoria cadastrada.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

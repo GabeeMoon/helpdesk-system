@@ -1,0 +1,81 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Auditoria — Administração{% endblock %}
+
+{% block body %}
+<div class="mb-4">
+    <h1 class="h4 fw-bold mb-1">Log de Auditoria</h1>
+    <p class="text-muted small mb-0">{{ total }} evento(s) registrado(s).</p>
+</div>
+
+<form method="get" class="hd-card p-3 mb-3">
+    <div class="row g-2 align-items-end">
+        <div class="col-12 col-sm-4 col-md-3">
+            <label for="auditAction" class="form-label small fw-medium mb-1">Ação</label>
+            <select id="auditAction" name="action" class="form-select form-select-sm">
+                <option value="">Todas</option>
+                {% for act in actions %}
+                    <option value="{{ act }}" {{ selectedAction == act ? 'selected' }}>{{ act }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-12 col-sm-4 col-md-3">
+            <label for="auditEntity" class="form-label small fw-medium mb-1">Entidade</label>
+            <select id="auditEntity" name="entity" class="form-select form-select-sm">
+                <option value="">Todas</option>
+                <option value="ticket" {{ selectedEntity == 'ticket' ? 'selected' }}>Chamados</option>
+                <option value="user" {{ selectedEntity == 'user' ? 'selected' }}>Usuários</option>
+            </select>
+        </div>
+        <div class="col-auto">
+            <button type="submit" class="btn btn-sm btn-primary">Filtrar</button>
+            <a href="{{ path('app_admin_audit_index') }}" class="btn btn-sm btn-outline-secondary">Limpar</a>
+        </div>
+    </div>
+</form>
+
+<div class="hd-card">
+    <div class="table-responsive">
+        <table class="table hd-table align-middle small">
+            <thead>
+                <tr>
+                    <th>Data/Hora</th>
+                    <th>Ação</th>
+                    <th>Ator</th>
+                    <th>Alvo</th>
+                    <th>IP</th>
+                    <th>Detalhes</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for log in logs %}
+                <tr>
+                    <td class="text-nowrap text-muted">{{ log.createdAt|date('d/m/Y H:i:s') }}</td>
+                    <td><span class="badge bg-secondary-subtle text-secondary-emphasis">{{ log.actionLabel }}</span></td>
+                    <td>{{ log.actor ? log.actor.name : 'Sistema / Anônimo' }}</td>
+                    <td class="text-nowrap">{{ log.entityType }}{% if log.entityId %} #{{ log.entityId }}{% endif %}</td>
+                    <td class="text-muted">{{ log.ip ?: '—' }}</td>
+                    <td class="text-muted" style="max-width: 280px;">
+                        <code class="small text-break">{{ log.data ? log.data|json_encode : '{}' }}</code>
+                    </td>
+                </tr>
+            {% else %}
+                <tr><td colspan="6" class="text-center text-muted py-4">Nenhum evento registrado.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% if pages > 1 %}
+<nav aria-label="Paginação de auditoria" class="mt-4 d-flex justify-content-center">
+    <ul class="pagination pagination-sm mb-0">
+        {% for p in 1..pages %}
+            <li class="page-item {{ p == page ? 'active' }}">
+                <a class="page-link" href="{{ path('app_admin_audit_index', {action: selectedAction, entity: selectedEntity, page: p}) }}">{{ p }}</a>
+            </li>
+        {% endfor %}
+    </ul>
+</nav>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,203 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Chamados — Helpdesk System{% endblock %}
+
+{% block body %}
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4">
+    <div>
+        <h1 class="h4 fw-bold mb-1">Chamados</h1>
+        <p class="text-muted small mb-0">{{ total }} registro(s) encontrado(s).</p>
+    </div>
+    <a href="{{ path('app_ticket_new') }}" class="btn btn-primary">
+        <i class="bi bi-plus-lg me-1"></i>Novo Chamado
+    </a>
+</div>
+
+{# Filters #}
+<form method="get" action="{{ path('app_ticket_index') }}" class="hd-card p-3 mb-3">
+    <div class="row g-2 align-items-end">
+        <div class="col-12 col-md-4 col-lg-3">
+            <label for="filterQ" class="form-label small fw-medium mb-1">Buscar</label>
+            <input type="search" id="filterQ" name="q" value="{{ filter.q }}" class="form-control form-control-sm" placeholder="#ID, assunto ou descrição">
+        </div>
+        <div class="col-6 col-md-4 col-lg-2">
+            <label for="filterStatus" class="form-label small fw-medium mb-1">Status</label>
+            <select id="filterStatus" name="status" class="form-select form-select-sm">
+                <option value="">Todos</option>
+                {% for s in statuses %}
+                    <option value="{{ s.value }}" {{ filter.status == s ? 'selected' }}>{{ s.label }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-6 col-md-4 col-lg-2">
+            <label for="filterPriority" class="form-label small fw-medium mb-1">Prioridade</label>
+            <select id="filterPriority" name="priority" class="form-select form-select-sm">
+                <option value="">Todas</option>
+                {% for p in priorities %}
+                    <option value="{{ p.value }}" {{ filter.priority == p ? 'selected' }}>{{ p.label }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-6 col-md-4 col-lg-2">
+            <label for="filterCategory" class="form-label small fw-medium mb-1">Categoria</label>
+            <select id="filterCategory" name="category" class="form-select form-select-sm">
+                <option value="">Todas</option>
+                {% for c in categories %}
+                    <option value="{{ c.id }}" {{ filter.categoryId == c.id ? 'selected' }}>{{ c.name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-6 col-md-4 col-lg-2">
+            <label for="filterScope" class="form-label small fw-medium mb-1">Escopo</label>
+            <select id="filterScope" name="scope" class="form-select form-select-sm">
+                <option value="all" {{ filter.scope == 'all' ? 'selected' }}>Todos visíveis</option>
+                <option value="mine" {{ filter.scope == 'mine' ? 'selected' }}>Envolvendo-me</option>
+                <option value="created" {{ filter.scope == 'created' ? 'selected' }}>Criados por mim</option>
+                <option value="assigned" {{ filter.scope == 'assigned' ? 'selected' }}>Atribuídos a mim</option>
+            </select>
+        </div>
+        <div class="col-6 col-md-4 col-lg-1">
+            <button type="submit" class="btn btn-sm btn-primary w-100">Filtrar</button>
+        </div>
+
+        <div class="col-12 d-flex flex-wrap align-items-center justify-content-between gap-2 pt-2 border-top mt-2">
+            <div class="d-flex flex-wrap align-items-center gap-3">
+                <div class="form-check form-switch mb-0">
+                    <input class="form-check-input" type="checkbox" role="switch" id="filterOverdue" name="overdue" value="1" {{ filter.overdueOnly ? 'checked' }}>
+                    <label class="form-check-label small" for="filterOverdue">Somente SLA vencido</label>
+                </div>
+                {% if is_granted('ROLE_AGENT') %}
+                <div class="d-flex align-items-center gap-2">
+                    <label for="filterAssignee" class="small text-muted mb-0">Responsável:</label>
+                    <select id="filterAssignee" name="assignee" class="form-select form-select-sm" style="width: auto;">
+                        <option value="">Qualquer</option>
+                        {% for a in agents %}
+                            <option value="{{ a.id }}" {{ filter.assigneeId == a.id ? 'selected' }}>{{ a.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                {% endif %}
+            </div>
+            <div class="d-flex align-items-center gap-2">
+                <label for="filterSort" class="small text-muted mb-0">Ordenar:</label>
+                <select id="filterSort" name="sort" class="form-select form-select-sm" style="width: auto;">
+                    <option value="updated_desc" {{ filter.sort == 'updated_desc' ? 'selected' }}>Mais recentes</option>
+                    <option value="created_desc" {{ filter.sort == 'created_desc' ? 'selected' }}>Criação (nova)</option>
+                    <option value="created_asc" {{ filter.sort == 'created_asc' ? 'selected' }}>Criação (antiga)</option>
+                    <option value="due_asc" {{ filter.sort == 'due_asc' ? 'selected' }}>Prazo SLA</option>
+                </select>
+                <a href="{{ path('app_ticket_index') }}" class="btn btn-sm btn-outline-secondary">Limpar</a>
+            </div>
+        </div>
+    </div>
+</form>
+
+{# Desktop Table (>= md) #}
+<div class="hd-card d-none d-md-block">
+    <div class="table-responsive">
+        <table class="table hd-table align-middle">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Assunto</th>
+                    <th>Categoria</th>
+                    <th>Prioridade</th>
+                    <th>Status</th>
+                    <th>Responsável</th>
+                    <th>Prazo SLA</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for ticket in tickets %}
+                <tr>
+                    <td class="text-muted small">{{ ticket.id }}</td>
+                    <td>
+                        <a href="{{ path('app_ticket_show', {id: ticket.id}) }}" class="fw-medium text-decoration-none text-reset d-block">
+                            {{ ticket.subject }}
+                        </a>
+                        <div class="text-muted small">Aberto por {{ ticket.creator.name }} em {{ ticket.createdAt|date('d/m/Y H:i') }}</div>
+                    </td>
+                    <td class="small">{{ ticket.category ? ticket.category.name : '—' }}</td>
+                    <td>
+                        <span class="hd-priority">
+                            <span class="hd-priority-dot {{ ticket.priority.dotClass }}"></span>
+                            {{ ticket.priority.label }}
+                        </span>
+                    </td>
+                    <td>
+                        <span class="hd-badge {{ ticket.status.badgeClass }}">{{ ticket.status.label }}</span>
+                    </td>
+                    <td>
+                        {% if ticket.assignee %}
+                            <div class="d-flex align-items-center gap-2">
+                                {% include 'components/_avatar.html.twig' with {user: ticket.assignee, size: 'sm'} %}
+                                <span class="small">{{ ticket.assignee.name }}</span>
+                            </div>
+                        {% else %}
+                            <span class="text-muted small">Não atribuído</span>
+                        {% endif %}
+                    </td>
+                    <td class="small text-nowrap">
+                        {% if ticket.overdue %}
+                            <span class="badge bg-danger-subtle text-danger"><i class="bi bi-exclamation-triangle me-1"></i>{{ ticket.dueAt|date('d/m H:i') }}</span>
+                        {% else %}
+                            <span class="text-muted">{{ ticket.dueAt|date('d/m H:i') }}</span>
+                        {% endif %}
+                    </td>
+                </tr>
+            {% else %}
+                <tr>
+                    <td colspan="7" class="text-center py-5 text-muted">
+                        <i class="bi bi-inbox fs-2 d-block mb-2"></i>
+                        Nenhum chamado encontrado com os filtros aplicados.
+                    </td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{# Mobile Card List (< md) #}
+<div class="d-md-none d-flex flex-column gap-2">
+    {% for ticket in tickets %}
+        <a href="{{ path('app_ticket_show', {id: ticket.id}) }}" class="hd-card p-3 text-decoration-none text-reset">
+            <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
+                <span class="small text-muted fw-semibold">#{{ ticket.id }}</span>
+                <span class="hd-badge {{ ticket.status.badgeClass }}">{{ ticket.status.label }}</span>
+            </div>
+            <div class="fw-semibold mb-2">{{ ticket.subject }}</div>
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 small text-muted">
+                <span class="hd-priority">
+                    <span class="hd-priority-dot {{ ticket.priority.dotClass }}"></span>
+                    {{ ticket.priority.label }}
+                </span>
+                <span class="{{ ticket.overdue ? 'text-danger fw-semibold' : '' }}">
+                    <i class="bi bi-clock me-1"></i>{{ ticket.dueAt|date('d/m H:i') }}
+                </span>
+            </div>
+        </a>
+    {% else %}
+        <div class="hd-card p-4 text-center text-muted">Nenhum chamado encontrado.</div>
+    {% endfor %}
+</div>
+
+{# Pagination #}
+{% if pages > 1 %}
+<nav aria-label="Paginação de chamados" class="mt-4 d-flex justify-content-center">
+    <ul class="pagination pagination-sm mb-0">
+        <li class="page-item {{ page <= 1 ? 'disabled' }}">
+            <a class="page-link" href="{{ path('app_ticket_index', queryParams|merge({page: page - 1})) }}">Anterior</a>
+        </li>
+        {% for p in 1..pages %}
+            <li class="page-item {{ p == page ? 'active' }}">
+                <a class="page-link" href="{{ path('app_ticket_index', queryParams|merge({page: p})) }}">{{ p }}</a>
+            </li>
+        {% endfor %}
+        <li class="page-item {{ page >= pages ? 'disabled' }}">
+            <a class="page-link" href="{{ path('app_ticket_index', queryParams|merge({page: page + 1})) }}">Próxima</a>
+        </li>
+    </ul>
+</nav>
+{% endif %}
+{% endblock %}
